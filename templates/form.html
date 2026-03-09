@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>توقع قوة محرك السيارة</h1>
+<form method="POST">
+    <div class="form-group">
+        <label for="mpg">استهلاك الوقود (MPG 0-50):</label>
+        <input type="number" step="0.1" id="mpg" name="mpg" min="10" max="50" required>
+    </div>
+    <div class="form-group">
+        <label for="cylinders">عدد الاسطوانات (4-8):</label>
+        <input type="number" id="cylinders" name="cylinders" min="4" max="12" required>
+    </div>
+    <div class="form-group">
+        <label for="displacement">سعة المحرك (لتر 50-500):</label>
+        <input type="number" step="0.1" id="displacement" name="displacement" min="50" max="500" required>
+    </div>
+    <div class="form-group">
+        <label for="acceleration">التسارع (ثانية من 0-25 ميل):</label>
+        <input type="number" step="0.1" id="acceleration" name="acceleration" min="5" max="25" required>
+    </div>
+    <div class="form-group">
+        <label for="model_year">سنة الصنع (1970-1982):</label>
+        <input type="number" id="model_year" name="model_year" min="1970" max="2025" required>
+    </div>
+    <button type="submit">توقع قوة المحرك</button>
+</form>
+{% endblock %}

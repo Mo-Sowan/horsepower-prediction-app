@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="error">
+    <h3>{{ error_title }}</h3>
+    <p>{{ error_message }}</p>
+    <a href="/"><button>رجوع</button></a>
+</div>
+
+<!-- Include the form for retry -->
+{% include 'form.html' %}
+{% endblock %}
+

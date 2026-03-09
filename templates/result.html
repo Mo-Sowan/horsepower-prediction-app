@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="result">
+    <h2>نتيجة التوقع</h2>
+    <p class="prediction">
+        قوة المحرك المتوقعة: {{ prediction }} حصان
+    </p>
+    <p class="input-details">
+        بناءً على المدخلات التالية:<br>
+        استهلاك وقود: {{ data['mpg'] }} MPG <br>
+        اسطوانات: {{ data['cylinders'] }}<br>
+        سعة محرك: {{ data['displacement'] }} لتر<br>
+        تسارع: {{ data['acceleration'] }} ثانية<br>
+        سنة الصنع: {{ data['model_year'] }}
+    </p>
+    <p class="model-accuracy">
+        دقة النموذج على الاختبار: <strong>{{ test_score:.2f }}</strong>
+    </p>
+    {{ comparison_table | safe }}
+    <a href="/"><button>تجربة جديدة</button></a>
+</div>
+{% endblock %}
+
