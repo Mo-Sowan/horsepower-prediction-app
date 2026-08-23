@@ -15,10 +15,48 @@
         سنة الصنع: {{ data['model_year'] }}
     </p>
     <p class="model-accuracy">
-        دقة النموذج على الاختبار: <strong>{{ test_score:.2f }}</strong>
+        {% if test_score is not none %}
+            دقة النموذج على الاختبار: <strong>{{ "%.2f"|format(test_score) }}</strong>
+        {% else %}
+            دقة النموذج غير متوفرة.
+        {% endif %}
     </p>
-    {{ comparison_table | safe }}
-    <a href="/"><button>تجربة جديدة</button></a>
+    {% if comparison_rows %}
+        <h3>مقارنة بين القيم الحقيقية والتوقعات (أول 10 صفوف)</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>MPG</th>
+                        <th>الأسطوانات</th>
+                        <th>السعة</th>
+                        <th>التسارع</th>
+                        <th>السنة</th>
+                        <th>الحصان الحقيقي</th>
+                        <th>الحصان المتوقع</th>
+                        <th>الفرق</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in comparison_rows %}
+                        <tr class="{{ 'high-error' if row.is_high_error else 'low-error' }}">
+                            <td>{{ row.number }}</td>
+                            <td>{{ row.mpg }}</td>
+                            <td>{{ row.cylinders }}</td>
+                            <td>{{ row.displacement }}</td>
+                            <td>{{ row.acceleration }}</td>
+                            <td>{{ row.model_year }}</td>
+                            <td>{{ row.actual }}</td>
+                            <td>{{ row.predicted }}</td>
+                            <td>{{ row.error }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <a href="/" class="button-link">تجربة جديدة</a>
 </div>
 {% endblock %}
 

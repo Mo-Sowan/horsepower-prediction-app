@@ -43,44 +43,24 @@ def get_top_10_comparison():
         input_scaled = scaler.transform(df_sample[features])
         predictions = model.predict(input_scaled)
 
-        rows = ""
+        rows = []
         for i in range(len(df_sample)):
             row = df_sample.iloc[i]
             error = abs(row['horsepower'] - predictions[i])
-            row_color = '#ffdddd' if error > 15 else '#ddffdd'  # تلوين حسب حجم الخطأ
+            rows.append({
+                'number': i + 1,
+                'mpg': row['mpg'],
+                'cylinders': row['cylinders'],
+                'displacement': row['displacement'],
+                'acceleration': row['acceleration'],
+                'model_year': row['model_year'],
+                'actual': round(row['horsepower']),
+                'predicted': round(predictions[i]),
+                'error': round(error),
+                'is_high_error': error > 15,
+            })
 
-            rows += f"""
-            <tr style="background-color: {row_color}">
-                <td>{i + 1}</td>
-                <td>{row['mpg']}</td>
-                <td>{row['cylinders']}</td>
-                <td>{row['displacement']}</td>
-                <td>{row['acceleration']}</td>
-                <td>{row['model_year']}</td>
-                <td>{round(row['horsepower'])}</td>
-                <td>{round(predictions[i])}</td>
-                <td>{round(error)}</td>
-            </tr>
-            """
-
-        table = f"""
-        <h3>مقارنة بين القيم الحقيقية والتوقعات (أول 10 صفوف)</h3>
-        <table>
-            <tr>
-                <th>#</th>
-                <th>MPG</th>
-                <th>الأسطوانات</th>
-                <th>السعة</th>
-                <th>التسارع</th>
-                <th>السنة</th>
-                <th>الحصان الحقيقي</th>
-                <th>الحصان المتوقع</th>
-                <th>الفرق</th>
-            </tr>
-            {rows}
-        </table>
-        """
-        return table
+        return rows
     except Exception as e:
         print("Error in get_top_10_comparison:", e)
         return ""
@@ -104,14 +84,14 @@ def home():
             prediction = max(50, min(500, round(prediction)))
 
             # الحصول على جدول المقارنة
-            comparison_table = get_top_10_comparison()
+            comparison_rows = get_top_10_comparison()
 
             return render_template('result.html', 
                                  title="نتيجة التوقع",
                                  prediction=prediction,
                                  data=data,
                                  test_score=test_score,
-                                 comparison_table=comparison_table)
+                                 comparison_rows=comparison_rows)
 
         except ValueError as ve:
             return render_template('error.html',

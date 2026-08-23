@@ -89,6 +89,10 @@ table {
     margin-top: 20px;
 }
 
+.table-wrap {
+    overflow-x: auto;
+}
+
 th, td {
     padding: 10px;
     border: 1px solid #ddd;
@@ -102,4 +106,26 @@ th {
 
 tr:nth-child(even) {
     background-color: #f9f9f9;
+}
+
+tr.low-error {
+    background-color: #e8f7eb;
+}
+
+tr.high-error {
+    background-color: #fde8e8;
+}
+
+.button-link {
+    display: inline-block;
+    padding: 10px 20px;
+    margin-top: 10px;
+    border-radius: 20px;
+    background: #3498db;
+    color: white;
+    text-decoration: none;
+}
+
+.button-link:hover {
+    background: #2980b9;
 }
