@@ -18,6 +18,7 @@ class VehicleInputTests(unittest.TestCase):
 
         self.assertEqual(data["cylinders"], 6)
         self.assertEqual(data["mpg"], 25.5)
+        self.assertEqual(data["model_year"], 1980)
 
     def test_rejects_missing_fields(self):
         form = self.valid_form.copy()
@@ -29,10 +30,10 @@ class VehicleInputTests(unittest.TestCase):
     def test_rejects_values_outside_supported_ranges(self):
         for field, value in {
             "mpg": "9",
-            "cylinders": "13",
+            "cylinders": "9",
             "displacement": "501",
-            "acceleration": "4",
-            "model_year": "2026",
+            "acceleration": "7",
+            "model_year": "1983",
         }.items():
             with self.subTest(field=field):
                 form = self.valid_form | {field: value}

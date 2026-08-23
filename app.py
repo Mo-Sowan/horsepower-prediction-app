@@ -1,113 +1,135 @@
-from flask import Flask, request, render_template
-import pandas as pd
-import joblib
 import os
-from functools import lru_cache
 from pathlib import Path
 
+import joblib
+import pandas as pd
+from flask import Flask, render_template, request
+
 from validation import parse_vehicle_input
+
 
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 
-# تحميل النموذج
+VEHICLE_PRESETS = (
+    {
+        'id': 'city',
+        'name': 'مدمجة للمدينة',
+        'description': 'خفيفة واقتصادية للاستخدام اليومي',
+        'image': 'images/city-hatchback.png',
+        'values': {
+            'mpg': 35,
+            'cylinders': 4,
+            'displacement': 100,
+            'acceleration': 17,
+            'model_year': 1982,
+        },
+    },
+    {
+        'id': 'family',
+        'name': 'SUV عائلية',
+        'description': 'مساحة أكبر وأداء متوازن',
+        'image': 'images/family-suv.png',
+        'values': {
+            'mpg': 20,
+            'cylinders': 6,
+            'displacement': 250,
+            'acceleration': 14,
+            'model_year': 1980,
+        },
+    },
+    {
+        'id': 'sport',
+        'name': 'كوبيه رياضية',
+        'description': 'محرك أكبر واستجابة أسرع',
+        'image': 'images/performance-coupe.png',
+        'values': {
+            'mpg': 15,
+            'cylinders': 8,
+            'displacement': 350,
+            'acceleration': 11,
+            'model_year': 1978,
+        },
+    },
+)
+
+
 try:
-    model_path = BASE_DIR / 'trained_model.pkl'
-    model_data = joblib.load(model_path)
+    model_data = joblib.load(BASE_DIR / 'trained_model.pkl')
     model = model_data['model']
     scaler = model_data['scaler']
     features = model_data['feature_names']
-    test_score = model_data.get('test_score', None)
-    print("تم تحميل النموذج بنجاح")
+    test_score = model_data.get('test_score')
+    print('تم تحميل النموذج بنجاح')
 except Exception:
-    app.logger.exception("Failed to load the trained model")
+    app.logger.exception('Failed to load the trained model')
     model = None
+    scaler = None
+    features = []
     test_score = None
 
 
-@lru_cache(maxsize=1)
-def _load_dataset_cached():
-    df = pd.read_csv(
-        BASE_DIR / "Automobile.csv",
-        usecols=features + ['horsepower']
-    )
-    df = df.dropna(subset=['horsepower'])
-    return df
-
-
-# دالة  المقارنة
-@lru_cache(maxsize=1)
-def get_top_10_comparison():
-    try:
-        df = _load_dataset_cached()
-        df_sample = df.head(10)
-        input_scaled = scaler.transform(df_sample[features])
-        predictions = model.predict(input_scaled)
-
-        rows = []
-        for i in range(len(df_sample)):
-            row = df_sample.iloc[i]
-            error = abs(row['horsepower'] - predictions[i])
-            rows.append({
-                'number': i + 1,
-                'mpg': row['mpg'],
-                'cylinders': row['cylinders'],
-                'displacement': row['displacement'],
-                'acceleration': row['acceleration'],
-                'model_year': row['model_year'],
-                'actual': round(row['horsepower']),
-                'predicted': round(predictions[i]),
-                'error': round(error),
-                'is_high_error': error > 15,
-            })
-
-        return rows
-    except Exception:
-        app.logger.exception("Failed to build the comparison rows")
-        return []
-
+def performance_profile(horsepower: int) -> str:
+    if horsepower < 100:
+        return 'اقتصادية وهادئة'
+    if horsepower < 160:
+        return 'متوازنة للاستخدام اليومي'
+    if horsepower < 220:
+        return 'أداء قوي'
+    return 'أداء عالٍ'
 
 
 @app.route('/', methods=['GET', 'POST'])
 def home():
     if request.method == 'POST':
         try:
-            if model is None:
-                raise Exception("النموذج غير متوفر حالياً")
+            if model is None or scaler is None:
+                raise RuntimeError('النموذج غير متوفر حالياً')
 
-            # جمع البيانات والتحقق منها
             data = parse_vehicle_input(request.form)
+            preset_id = request.form.get('vehicle_preset', 'city')
+            vehicle = next(
+                (preset for preset in VEHICLE_PRESETS if preset['id'] == preset_id),
+                VEHICLE_PRESETS[0],
+            )
 
-            # التنبؤ
-            input_df = pd.DataFrame([data])[features]
+            model_input = data.copy()
+            model_input['model_year'] -= 1900
+            input_df = pd.DataFrame([model_input])[features]
             input_scaled = scaler.transform(input_df)
             prediction = model.predict(input_scaled)[0]
             prediction = max(50, min(500, round(prediction)))
 
-            # الحصول على جدول المقارنة
-            comparison_rows = get_top_10_comparison()
-
-            return render_template('result.html', 
-                                 title="نتيجة التوقع",
-                                 prediction=prediction,
-                                 data=data,
-                                 test_score=test_score,
-                                 comparison_rows=comparison_rows)
-
-        except ValueError as ve:
-            return render_template('error.html',
-                                 title="خطأ في الإدخال",
-                                 error_title="خطأ في الإدخال",
-                                 error_message=str(ve))
-
+            return render_template(
+                'result.html',
+                title='نتيجة التوقع',
+                prediction=prediction,
+                data=data,
+                test_score=test_score,
+                vehicle=vehicle,
+                performance_label=performance_profile(prediction),
+            )
+        except ValueError as exc:
+            return render_template(
+                'error.html',
+                title='خطأ في الإدخال',
+                error_title='تحقق من المواصفات',
+                error_message=str(exc),
+            )
         except Exception:
-            app.logger.exception("Prediction request failed")
-            return render_template('error.html',
-                                 title="حدث خطأ",
-                                 error_title="حدث خطأ",
-                                 error_message="تعذر إكمال التوقع حالياً. حاول مرة أخرى لاحقاً.")
+            app.logger.exception('Prediction request failed')
+            return render_template(
+                'error.html',
+                title='حدث خطأ',
+                error_title='تعذر إكمال التوقع',
+                error_message='حاول مرة أخرى بعد لحظات.',
+            )
 
-    return render_template('form.html', title="توقع قوة المحرك")
+    return render_template(
+        'form.html',
+        title='توقع قوة المحرك',
+        presets=VEHICLE_PRESETS,
+    )
 
 
 if __name__ == '__main__':

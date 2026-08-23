@@ -1,28 +1,147 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>توقع قوة محرك السيارة</h1>
-<form method="POST">
-    <div class="form-group">
-        <label for="mpg">استهلاك الوقود (MPG 0-50):</label>
-        <input type="number" step="0.1" id="mpg" name="mpg" min="10" max="50" required>
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">تجربة جديدة لتقدير قوة المحرك</span>
+        <h1>اختر شخصيّة سيارتك،<br><em>واكتشف القوة.</em></h1>
+        <p>
+            ابدأ بنمط سيارة جاهز، ثم عدّل المواصفات كما تريد. سيحلّل النموذج
+            البيانات ويعطيك تقديراً فورياً وواضحاً.
+        </p>
+        <div class="hero-points" aria-label="مزايا الأداة">
+            <span>اختيار بصري</span>
+            <span>تخصيص مباشر</span>
+            <span>نتيجة فورية</span>
+        </div>
     </div>
-    <div class="form-group">
-        <label for="cylinders">عدد الاسطوانات (4-8):</label>
-        <input type="number" id="cylinders" name="cylinders" min="4" max="12" required>
+
+    <div class="hero-visual" aria-hidden="true">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <span class="hero-number">V8</span>
+        <img src="{{ url_for('static', filename='images/performance-coupe.png') }}" alt="">
+        <div class="floating-stat stat-top"><strong>230</strong><span>أعلى HP في البيانات</span></div>
+        <div class="floating-stat stat-bottom"><strong>5</strong><span>مواصفات للتحليل</span></div>
     </div>
-    <div class="form-group">
-        <label for="displacement">سعة المحرك (لتر 50-500):</label>
-        <input type="number" step="0.1" id="displacement" name="displacement" min="50" max="500" required>
-    </div>
-    <div class="form-group">
-        <label for="acceleration">التسارع (ثانية من 0-25 ميل):</label>
-        <input type="number" step="0.1" id="acceleration" name="acceleration" min="5" max="25" required>
-    </div>
-    <div class="form-group">
-        <label for="model_year">سنة الصنع (1970-1982):</label>
-        <input type="number" id="model_year" name="model_year" min="1970" max="2025" required>
-    </div>
-    <button type="submit">توقع قوة المحرك</button>
-</form>
+</section>
+
+<section class="predictor" id="predictor">
+    <header class="section-heading">
+        <div>
+            <span class="step-number">01</span>
+            <span class="eyebrow">ابدأ من هنا</span>
+            <h2>أي سيارة تشبه اختيارك؟</h2>
+        </div>
+        <p>اختر أقرب نمط، وستُملأ المواصفات تلقائياً.</p>
+    </header>
+
+    <form method="POST" id="prediction-form">
+        <fieldset class="preset-grid">
+            <legend class="sr-only">اختر نمط السيارة</legend>
+            {% for preset in presets %}
+            <label class="preset-card" for="preset-{{ preset.id }}">
+                <input
+                    type="radio"
+                    id="preset-{{ preset.id }}"
+                    name="vehicle_preset"
+                    value="{{ preset.id }}"
+                    data-name="{{ preset.name }}"
+                    data-image="{{ url_for('static', filename=preset.image) }}"
+                    data-mpg="{{ preset['values']['mpg'] }}"
+                    data-cylinders="{{ preset['values']['cylinders'] }}"
+                    data-displacement="{{ preset['values']['displacement'] }}"
+                    data-acceleration="{{ preset['values']['acceleration'] }}"
+                    data-model-year="{{ preset['values']['model_year'] }}"
+                    {{ 'checked' if loop.first else '' }}
+                >
+                <span class="preset-check" aria-hidden="true">✓</span>
+                <span class="preset-image">
+                    <img src="{{ url_for('static', filename=preset.image) }}" alt="{{ preset.name }}">
+                </span>
+                <span class="preset-copy">
+                    <strong>{{ preset.name }}</strong>
+                    <small>{{ preset.description }}</small>
+                </span>
+            </label>
+            {% endfor %}
+        </fieldset>
+
+        <div class="specification-panel">
+            <header class="specification-heading">
+                <div>
+                    <span class="step-number">02</span>
+                    <span class="eyebrow">اضبط التفاصيل</span>
+                    <h2>خصّص المواصفات</h2>
+                </div>
+                <div class="selection-summary">
+                    <img id="selected-vehicle-image" src="{{ url_for('static', filename=presets[0].image) }}" alt="">
+                    <span><small id="selection-mode">النمط المختار</small><strong id="selected-vehicle-name">{{ presets[0].name }}</strong></span>
+                </div>
+            </header>
+
+            <div class="controls-grid">
+                <label class="spec-control" for="mpg">
+                    <span class="control-heading">
+                        <span><i class="control-icon">◒</i><strong>اقتصاد الوقود</strong></span>
+                        <output id="value-mpg">{{ presets[0]['values']['mpg'] }} MPG</output>
+                    </span>
+                    <input type="range" id="mpg" name="mpg" min="10" max="50" step="0.1" value="{{ presets[0]['values']['mpg'] }}" required>
+                    <span class="range-labels"><small>استهلاك أعلى</small><small>اقتصادية أكثر</small></span>
+                </label>
+
+                <label class="spec-control" for="cylinders">
+                    <span class="control-heading">
+                        <span><i class="control-icon">⬡</i><strong>عدد الأسطوانات</strong></span>
+                        <output id="value-cylinders">{{ presets[0]['values']['cylinders'] }} سلندر</output>
+                    </span>
+                    <select id="cylinders" name="cylinders" required>
+                        <option value="3">3 أسطوانات</option>
+                        <option value="4" selected>4 أسطوانات</option>
+                        <option value="5">5 أسطوانات</option>
+                        <option value="6">6 أسطوانات</option>
+                        <option value="8">8 أسطوانات</option>
+                    </select>
+                    <span class="control-help">المزيد من الأسطوانات يعني عادةً قوة أكبر.</span>
+                </label>
+
+                <label class="spec-control" for="displacement">
+                    <span class="control-heading">
+                        <span><i class="control-icon">⌁</i><strong>سعة المحرك</strong></span>
+                        <output id="value-displacement">{{ presets[0]['values']['displacement'] }} in³</output>
+                    </span>
+                    <input type="range" id="displacement" name="displacement" min="50" max="500" step="1" value="{{ presets[0]['values']['displacement'] }}" required>
+                    <span class="range-labels"><small>50 in³</small><small>500 in³</small></span>
+                </label>
+
+                <label class="spec-control" for="acceleration">
+                    <span class="control-heading">
+                        <span><i class="control-icon">↗</i><strong>زمن التسارع</strong></span>
+                        <output id="value-acceleration">{{ presets[0]['values']['acceleration'] }} ثانية</output>
+                    </span>
+                    <input type="range" id="acceleration" name="acceleration" min="8" max="25" step="0.1" value="{{ presets[0]['values']['acceleration'] }}" required>
+                    <span class="range-labels"><small>أسرع</small><small>أهدأ</small></span>
+                </label>
+
+                <label class="spec-control control-wide" for="model_year">
+                    <span class="control-heading">
+                        <span><i class="control-icon">◷</i><strong>سنة الطراز</strong></span>
+                        <output id="value-model_year">{{ presets[0]['values']['model_year'] }}</output>
+                    </span>
+                    <input type="range" id="model_year" name="model_year" min="1970" max="1982" step="1" value="{{ presets[0]['values']['model_year'] }}" required>
+                    <span class="range-labels"><small>1970</small><small>1982</small></span>
+                </label>
+            </div>
+
+            <div class="submit-row">
+                <p><strong>جاهز للتحليل</strong><span>يعتمد التقدير على نموذج Random Forest وبيانات تاريخية.</span></p>
+                <button type="submit" id="submit-button"><span>احسب قوة المحرك</span><i>←</i></button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
 {% endblock %}

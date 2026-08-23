@@ -2,6 +2,8 @@
 
 An Arabic Flask application that estimates a car engine's horsepower from
 fuel economy, cylinder count, displacement, acceleration, and model year.
+Start with one of three visual vehicle presets, then fine-tune its specifications
+to create a custom prediction.
 
 ## Run with Docker
 
@@ -70,10 +72,10 @@ train/test split.
 | Field | Accepted range |
 | --- | --- |
 | Fuel economy | 10–50 MPG |
-| Cylinders | 4–12 |
-| Displacement | 50–500 |
-| Acceleration | 5–25 seconds |
-| Model year | 1970–2025 |
+| Cylinders | 3–8 |
+| Displacement | 50–500 in³ |
+| Acceleration | 8–25 seconds |
+| Model year | 1970–1982 |
 
 The prediction is educational and should not be treated as a certified engine
 measurement.

@@ -1,62 +1,61 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="result">
-    <h2>نتيجة التوقع</h2>
-    <p class="prediction">
-        قوة المحرك المتوقعة: {{ prediction }} حصان
-    </p>
-    <p class="input-details">
-        بناءً على المدخلات التالية:<br>
-        استهلاك وقود: {{ data['mpg'] }} MPG <br>
-        اسطوانات: {{ data['cylinders'] }}<br>
-        سعة محرك: {{ data['displacement'] }} لتر<br>
-        تسارع: {{ data['acceleration'] }} ثانية<br>
-        سنة الصنع: {{ data['model_year'] }}
-    </p>
-    <p class="model-accuracy">
-        {% if test_score is not none %}
-            دقة النموذج على الاختبار: <strong>{{ "%.2f"|format(test_score) }}</strong>
-        {% else %}
-            دقة النموذج غير متوفرة.
-        {% endif %}
-    </p>
-    {% if comparison_rows %}
-        <h3>مقارنة بين القيم الحقيقية والتوقعات (أول 10 صفوف)</h3>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>MPG</th>
-                        <th>الأسطوانات</th>
-                        <th>السعة</th>
-                        <th>التسارع</th>
-                        <th>السنة</th>
-                        <th>الحصان الحقيقي</th>
-                        <th>الحصان المتوقع</th>
-                        <th>الفرق</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in comparison_rows %}
-                        <tr class="{{ 'high-error' if row.is_high_error else 'low-error' }}">
-                            <td>{{ row.number }}</td>
-                            <td>{{ row.mpg }}</td>
-                            <td>{{ row.cylinders }}</td>
-                            <td>{{ row.displacement }}</td>
-                            <td>{{ row.acceleration }}</td>
-                            <td>{{ row.model_year }}</td>
-                            <td>{{ row.actual }}</td>
-                            <td>{{ row.predicted }}</td>
-                            <td>{{ row.error }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% endif %}
-    <a href="/" class="button-link">تجربة جديدة</a>
-</div>
-{% endblock %}
+<section class="result-page">
+    <a class="back-link" href="/">→ تعديل المواصفات</a>
 
+    <div class="result-layout">
+        <aside class="vehicle-showcase">
+            <span class="eyebrow">اختيارك</span>
+            <h1>{{ vehicle.name }}</h1>
+            <p>{{ vehicle.description }}</p>
+            <div class="result-car-stage">
+                <span class="stage-ring"></span>
+                <img src="{{ url_for('static', filename=vehicle.image) }}" alt="{{ vehicle.name }}">
+            </div>
+            <div class="vehicle-signature">
+                <span><small>المحرك</small><strong>{{ data.displacement|round|int }} in³</strong></span>
+                <span><small>الأسطوانات</small><strong>{{ data.cylinders }}</strong></span>
+                <span><small>الطراز</small><strong>{{ data.model_year }}</strong></span>
+            </div>
+        </aside>
+
+        <article class="result-dashboard">
+            <header class="result-heading">
+                <div>
+                    <span class="eyebrow">اكتمل التحليل</span>
+                    <h2>قوة المحرك المتوقعة</h2>
+                </div>
+                <span class="status-pill"><i></i> النموذج جاهز</span>
+            </header>
+
+            <div class="power-summary">
+                <div class="power-gauge" style="--gauge: {{ 100 if prediction >= 250 else (prediction / 2.5)|round }}%;">
+                    <div><strong>{{ prediction }}</strong><span>HP</span></div>
+                </div>
+                <div class="power-copy">
+                    <span class="performance-label">{{ performance_label }}</span>
+                    <h3>شخصية محرك واضحة<br>وفق مواصفاتك.</h3>
+                    <p>هذه النتيجة تقدير ذكي يقارن اختيارك بأنماط السيارات الموجودة في مجموعة التدريب.</p>
+                </div>
+            </div>
+
+            <div class="metric-grid">
+                <div class="metric-card"><span>اقتصاد الوقود</span><strong>{{ data.mpg }}</strong><small>MPG</small></div>
+                <div class="metric-card"><span>التسارع</span><strong>{{ data.acceleration }}</strong><small>ثانية</small></div>
+                <div class="metric-card"><span>دقة الاختبار</span><strong>{{ ((test_score or 0) * 100)|round|int }}</strong><small>%</small></div>
+            </div>
+
+            <div class="result-insight">
+                <span class="insight-icon">✦</span>
+                <div>
+                    <strong>كيف تقرأ النتيجة؟</strong>
+                    <p>القوة الحصانية المتوقعة تتأثر بسعة المحرك وعدد الأسطوانات واقتصاد الوقود. جرّب نمطاً آخر لترى الفرق فوراً.</p>
+                </div>
+            </div>
+
+            <a href="/" class="primary-link">جرّب سيارة أخرى <span>←</span></a>
+        </article>
+    </div>
+</section>
+{% endblock %}

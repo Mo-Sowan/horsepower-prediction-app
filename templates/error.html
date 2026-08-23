@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="error">
-    <h3>{{ error_title }}</h3>
-    <p>{{ error_message }}</p>
-    <a href="/" class="button-link">العودة إلى النموذج</a>
-</div>
+<section class="error-page">
+    <div class="error-card">
+        <span class="error-code">!</span>
+        <span class="eyebrow">نحتاج إلى تعديل بسيط</span>
+        <h1>{{ error_title }}</h1>
+        <p>{{ error_message }}</p>
+        <a href="/" class="primary-link">العودة إلى الاختيارات <span>←</span></a>
+    </div>
+</section>
 {% endblock %}
-
