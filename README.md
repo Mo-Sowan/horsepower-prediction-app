@@ -33,6 +33,9 @@ python app.py
 
 Open <http://localhost:5000>.
 
+The server binds to `127.0.0.1` by default. Set `FLASK_HOST`, `PORT`, or
+`FLASK_DEBUG=1` when a different local development configuration is needed.
+
 ## Retrain the model
 
 The repository includes a trained model for the demo. To rebuild it from

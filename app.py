@@ -1,6 +1,7 @@
 from flask import Flask, request, render_template
 import pandas as pd
 import joblib
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,8 +19,8 @@ try:
     features = model_data['feature_names']
     test_score = model_data.get('test_score', None)
     print("تم تحميل النموذج بنجاح")
-except Exception as e:
-    print(f"خطأ في تحميل النموذج: {e}")
+except Exception:
+    app.logger.exception("Failed to load the trained model")
     model = None
     test_score = None
 
@@ -61,9 +62,9 @@ def get_top_10_comparison():
             })
 
         return rows
-    except Exception as e:
-        print("Error in get_top_10_comparison:", e)
-        return ""
+    except Exception:
+        app.logger.exception("Failed to build the comparison rows")
+        return []
 
 
 
@@ -99,14 +100,19 @@ def home():
                                  error_title="خطأ في الإدخال",
                                  error_message=str(ve))
 
-        except Exception as e:
+        except Exception:
+            app.logger.exception("Prediction request failed")
             return render_template('error.html',
                                  title="حدث خطأ",
                                  error_title="حدث خطأ",
-                                 error_message=str(e))
+                                 error_message="تعذر إكمال التوقع حالياً. حاول مرة أخرى لاحقاً.")
 
     return render_template('form.html', title="توقع قوة المحرك")
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(
+        host=os.getenv('FLASK_HOST', '127.0.0.1'),
+        port=int(os.getenv('PORT', '5000')),
+        debug=os.getenv('FLASK_DEBUG') == '1',
+    )
