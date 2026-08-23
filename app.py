@@ -4,6 +4,8 @@ import joblib
 from functools import lru_cache
 from pathlib import Path
 
+from validation import parse_vehicle_input
+
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -93,21 +95,7 @@ def home():
                 raise Exception("النموذج غير متوفر حالياً")
 
             # جمع البيانات والتحقق منها
-            data = {
-                'mpg': float(request.form['mpg']),
-                'cylinders': int(request.form['cylinders']),
-                'displacement': float(request.form['displacement']),
-                'acceleration': float(request.form['acceleration']),
-                'model_year': int(request.form['model_year'])
-            }
-
-            # التحقق من النطاقات
-            if not (10 <= data['mpg'] <= 50):
-                raise ValueError("قيمة MPG يجب أن تكون بين 10 و 50")
-            if not (4 <= data['cylinders'] <= 12):
-                raise ValueError("عدد الاسطوانات يجب أن يكون بين 4 و 12")
-            if data['displacement'] <= 0:
-                raise ValueError("سعة المحرك يجب أن تكون قيمة موجبة")
+            data = parse_vehicle_input(request.form)
 
             # التنبؤ
             input_df = pd.DataFrame([data])[features]
