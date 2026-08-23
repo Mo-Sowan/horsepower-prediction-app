@@ -1,14 +1,15 @@
 from flask import Flask, request, render_template
 import pandas as pd
 import joblib
-import os
 from functools import lru_cache
+from pathlib import Path
 
 app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
 
 # تحميل النموذج
 try:
-    model_path = os.path.join(os.path.dirname(__file__), 'trained_model.pkl')
+    model_path = BASE_DIR / 'trained_model.pkl'
     model_data = joblib.load(model_path)
     model = model_data['model']
     scaler = model_data['scaler']
@@ -24,7 +25,7 @@ except Exception as e:
 @lru_cache(maxsize=1)
 def _load_dataset_cached():
     df = pd.read_csv(
-        "Automobile.csv",
+        BASE_DIR / "Automobile.csv",
         usecols=features + ['horsepower']
     )
     df = df.dropna(subset=['horsepower'])

@@ -1,12 +1,15 @@
 import pandas as pd
 import joblib
+from pathlib import Path
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 
+BASE_DIR = Path(__file__).resolve().parent
+
 # قراءة البيانات من ملف CSV مع تحديد الأعمدة والأنواع لتسريع التحميل
 df = pd.read_csv(
-    "Automobile.csv",
+    BASE_DIR / "Automobile.csv",
     usecols=["mpg", "cylinders", "displacement", "acceleration", "model_year", "horsepower"],
     dtype={
         "mpg": "float32",
@@ -49,6 +52,6 @@ joblib.dump({
     'scaler': scaler,
     'feature_names': X.columns.tolist(),
     'test_score': test_score
-}, 'trained_model.pkl', compress=3)
+}, BASE_DIR / 'trained_model.pkl', compress=3)
 
 print("تم تدريب وحفظ النموذج بنجاح!")
