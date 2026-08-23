@@ -3,6 +3,23 @@
 An Arabic Flask application that estimates a car engine's horsepower from
 fuel economy, cylinder count, displacement, acceleration, and model year.
 
+## Run with Docker
+
+Build and start the application with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:5050>. To use a different host port, place a value such
+as `APP_PORT=8000` in a local `.env` file before starting the container.
+
+Stop the application with:
+
+```bash
+docker compose down
+```
+
 ## Requirements
 
 - Python 3.10+

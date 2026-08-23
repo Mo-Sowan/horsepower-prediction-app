@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.idea
+.vscode
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+tests
+trained_model.pkl
